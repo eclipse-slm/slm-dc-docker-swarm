@@ -1,5 +1,5 @@
 ---
-# Source of truth for the image ghcr.io/eclipse-slm/ansible-ee-docker-swarm (SLM: ansible_service/ee/capabilities/docker-swarm).
+# Must match execution-environment/roles.yml, which is baked into the image ghcr.io/eclipse-slm/ansible-ee-docker-swarm.
 # Nothing is installed at job start.
 roles:
   - src: git+https://github.com/eclipse-slm/slm-ansible-role-docker

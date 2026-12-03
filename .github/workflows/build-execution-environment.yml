@@ -1,0 +1,19 @@
+# Builds the execution environment image of this capability (execution-environment/) with the shared workflow of
+# Eclipse SLM and pushes it to ghcr.io/eclipse-slm/ansible-ee-docker-swarm (tag X.Y.Z -> :X.Y.Z, main -> :main, pull request -> build only).
+name: Build execution environment
+
+on:
+  push:
+    branches: [main]
+    tags: ['*.*.*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  execution-environment:
+    uses: eclipse-slm/slm/.github/workflows/build-execution-environment.yml@develop
+    with:
+      image: ansible-ee-docker-swarm
+    permissions:
+      contents: read
+      packages: write
