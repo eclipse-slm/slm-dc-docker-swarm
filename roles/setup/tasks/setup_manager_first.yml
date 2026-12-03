@@ -1,5 +1,5 @@
 - name: Set IP Address of Host
-  set_fact:
+  ansible.builtin.set_fact:
     host_ip_address: "{{ hostvars[inventory_hostname]['ansible_default_ipv4']['address'] }}"
 
 - name: Install required pip modules
@@ -9,7 +9,7 @@
 
 - name: "Add iptable rule for port 2377"
   when: ansible_lsb.id is not defined or ansible_lsb.id != 'Raspbian'
-  iptables:
+  ansible.builtin.iptables:
     action: append
     chain: INPUT
     protocol: tcp
@@ -23,7 +23,7 @@
   when:
     - ansible_lsb.id is defined
     - ansible_lsb.id == 'Raspbian'
-  shell: /sbin/iptables-legacy -t filter -A INPUT -p tcp -m conntrack -j ACCEPT --destination-port 2377 --ctstate NEW,ESTABLISHED
+  ansible.builtin.shell: /sbin/iptables-legacy -t filter -A INPUT -p tcp -m conntrack -j ACCEPT --destination-port 2377 --ctstate NEW,ESTABLISHED
 
 - name: Setup Firewall
   ansible.builtin.include_tasks: helper/add_firewall_rules.yml
@@ -39,10 +39,10 @@
 
 - name: Init a new swarm with default parameters
   when: ansible_distribution != 'CentOS'
-  docker_swarm:
+  community.docker.docker_swarm:
     state: present
     advertise_addr: "{{ host_ip_address }}"
   register: docker_swarm_info
 
 - name: Get swarm facts
-  include_tasks: helper/get_swarm_facts.yml
+  ansible.builtin.include_tasks: helper/get_swarm_facts.yml

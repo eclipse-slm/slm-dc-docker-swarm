@@ -1,5 +1,8 @@
 ---
+# Source of truth for the image ghcr.io/eclipse-slm/ansible-ee-docker-swarm (SLM: ansible_service/ee/capabilities/docker-swarm).
+# Nothing is installed at job start.
 collections:
-  - name: "https://github.com/eclipse-slm/slm-dc-docker"
-    type: git
-    version: main
+  - name: community.docker
+  - name: ansible.windows
+  - name: ansible.posix
+  - name: community.windows

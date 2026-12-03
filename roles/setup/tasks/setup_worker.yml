@@ -1,20 +1,21 @@
 ---
-- assert:
+- ansible.builtin.assert:
     that:
       - docker_swarm_join_token_worker is defined
       - docker_swarm_manager_ip is defined
 
 - name: Inspect swarm
-  docker_host_info:
+  community.docker.docker_host_info:
   register: node_info
 
 - name: Add nodes
   when: ansible_distribution != 'CentOS'
-  docker_swarm:
+  community.docker.docker_swarm:
     state: join
     advertise_addr: "{{ ansible_default_ipv4.address }}"
     join_token: "{{ docker_swarm_join_token_worker }}"
     remote_addrs: [ '{{ docker_swarm_manager_ip }}:2377' ]
+  no_log: true
 
 - name: Add nodes (Legacy)
   when: ansible_distribution == 'CentOS'
@@ -24,3 +25,4 @@
     - not 'This node is already part of a swarm' in add_nodes_result_shell.stderr
   changed_when: add_nodes_result_shell.stderr_lines | length == 0
   register: add_nodes_result_shell
+  no_log: true

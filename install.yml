@@ -1,48 +1,52 @@
 ---
-- name: "Create inventory with target host(s)"
+# Contract: ansible_service (see docs/development/playbook-migration.md of the SLM)
+#   Inventory groups: ssh (all members), docker_manager, docker_worker (member types of the capability)
+#   The first docker_manager (request order) initialises the swarm.
+- name: "Check inventory"
   hosts: localhost
   connection: local
-  gather_facts: no
+  gather_facts: false
   tasks:
-    - name: Use inventory Helper to setup ansible inventory
-      ansible.builtin.include_role:
-        name: inventory_helper
+    - name: "Check that the cluster has at least one manager"
+      ansible.builtin.assert:
+        that: groups['docker_manager'] | default([]) | length > 0
+        fail_msg: "No hosts in group 'docker_manager'"
 
 - name: Install docker
-  hosts: all
-  gather_facts: yes
-  become: yes
+  hosts: ssh
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include docker role"
       ansible.builtin.include_role:
         name: docker
 
 - name: Setup First Manager
-  hosts: docker_manager[0]
-  gather_facts: yes
-  become: yes
+  hosts: "{{ groups['docker_manager'] | first }}"
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include fabos.docker_swarm.setup - setup_manager_first.yml"
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: setup_manager_first.yml
 
 - name: Setup other Managers
-  hosts: docker_manager[1:]
-  gather_facts: yes
-  become: yes
+  hosts: "docker_manager:!{{ groups['docker_manager'] | first }}"
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include fabos.docker_swarm.setup - setup_manager_other.yml"
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: setup_manager_other.yml
 
 - name: Setup Workers
   hosts: docker_worker
-  gather_facts: yes
-  become: yes
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include fabos.docker_swarm.setup - setup_worker.yml"
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: setup_worker.yml

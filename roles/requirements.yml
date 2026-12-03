@@ -1,11 +1,8 @@
 ---
+# Source of truth for the image ghcr.io/eclipse-slm/ansible-ee-docker-swarm (SLM: ansible_service/ee/capabilities/docker-swarm).
+# Nothing is installed at job start.
 roles:
-  - src: "git+https://github.com/eclipse-slm/slm-ansible-role-inventory-helper"
+  - src: git+https://github.com/eclipse-slm/slm-ansible-role-docker
     scm: git
-    version: 1.0.0
-    name: inventory_helper
-
-  - src: "git+https://github.com/eclipse-slm/slm-ansible-role-docker"
-    scm: git
-    version: 1.0.1
+    version: 1.0.7
     name: docker
