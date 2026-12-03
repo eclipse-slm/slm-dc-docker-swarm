@@ -1,6 +1,7 @@
 {
   "id": "5dcb8fc8-556b-4735-9c80-fce546e7bd7a",
   "capabilityClass": "DeploymentCapability",
+  "playbookContract": "1.0",
   "name": "Docker-Swarm",
   "logo": "mdi-docker-swarm",
   "type": [
@@ -12,54 +13,42 @@
     "INSTALL": {
       "actionClass": "AnsibleAction",
       "actionType": "INSTALL",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker-swarm",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}",
       "playbook": "install.yml",
       "connectionTypes": ["ssh"]
     },
     "UNINSTALL": {
       "actionClass": "AnsibleAction",
       "actionType": "UNINSTALL",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker-swarm",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}",
       "playbook": "uninstall.yml",
       "connectionTypes": ["ssh"]
     },
     "SCALE_UP": {
       "actionClass": "AnsibleAction",
       "actionType": "SCALE_UP",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker-swarm",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}",
       "playbook": "scaleup.yml",
       "connectionTypes": ["ssh"]
     },
     "SCALE_DOWN": {
       "actionClass": "AnsibleAction",
       "actionType": "SCALE_DOWN",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker-swarm",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}",
       "playbook": "scaledown.yml",
       "connectionTypes": ["ssh"]
     },
     "DEPLOY": {
       "actionClass": "AnsibleAction",
       "actionType": "DEPLOY",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker-swarm",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}",
       "playbook": "deploy.yml",
       "connectionTypes": ["ssh"]
     },
     "UNDEPLOY": {
       "actionClass": "AnsibleAction",
       "actionType": "UNDEPLOY",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker-swarm",
-      "ref": "1.0.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${slm.version}",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}",
       "playbook": "undeploy.yml",
       "connectionTypes": ["ssh"]
     }
