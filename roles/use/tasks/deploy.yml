@@ -1,17 +1,17 @@
 ---
 - name: "Check required variables"
-  assert:
-    that: "{{ item.name }} is defined"
+  ansible.builtin.assert:
+    that: "item.name in vars"
     fail_msg: "Missing variable '{{ item.name }}': {{ item.description }}"
   loop:
     - { name: "service_id",             description: "Id of the service instance that will be deployed." }
     - { name: "docker_compose_file",    description: "Content of Docker Compose file." }
 
-- set_fact:
+- ansible.builtin.set_fact:
     docker_compose_list: "{{ [ docker_compose_file ] }}"
 
 - name: Deploy Stack
-  docker_stack:
+  community.docker.docker_stack:
     state: present
     name: "{{ service_id }}"
     compose: "{{ docker_compose_list }}"

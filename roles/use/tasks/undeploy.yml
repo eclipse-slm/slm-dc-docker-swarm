@@ -1,7 +1,7 @@
 ---
 - name: "Check required variables"
-  assert:
-    that: "{{ item.name }} is defined"
+  ansible.builtin.assert:
+    that: "item.name in vars"
     fail_msg: "Missing variable '{{ item.name }}': {{ item.description }}"
   loop:
     - { name: "service_id",             description: "Id of the service instance that will be deployed." }
@@ -12,7 +12,7 @@
   changed_when: false
 
 - name: Extract service names from 'docker service ls'
-  set_fact:
+  ansible.builtin.set_fact:
     service_names: "{{ get_services_output.stdout_lines }}"
 
 - name: "Get Volume names from namespace '{{ service_id }}'"
@@ -21,11 +21,11 @@
   changed_when: false
 
 - name: Extract volume names from 'docker volume ls'
-  set_fact:
+  ansible.builtin.set_fact:
     volume_names: "{{ get_volume_output.stdout_lines }}"
 
 - name: Undeploy Stack
-  docker_stack:
+  community.docker.docker_stack:
     state: absent
     name: "{{ service_id }}"
   run_once: true

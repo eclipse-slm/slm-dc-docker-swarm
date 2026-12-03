@@ -1,20 +1,13 @@
 ---
-- name: "Create inventory with target host(s)"
-  hosts: localhost
-  connection: local
-  gather_facts: no
-  tasks:
-    - name: Use inventory Helper to setup ansible inventory
-      ansible.builtin.include_role:
-        name: inventory_helper
-
+# Contract: ansible_service (see docs/development/playbook-migration.md of the SLM)
+#   service_id, docker_compose_file   extra vars of the caller
+#   Inventory groups: ssh (all members), docker_manager, docker_worker
 - name: Deploy Service
-  hosts: docker_manager
-  gather_facts: no
-  become: yes
-  run_once: yes
+  hosts: "{{ groups['docker_manager'] | first }}"
+  gather_facts: false
+  become: true
   tasks:
-    - name: "Include setup - deploy"
-      include_role:
+    - name: "Include use - deploy"
+      ansible.builtin.include_role:
         name: "use"
         tasks_from: deploy.yml

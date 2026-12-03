@@ -1,58 +1,48 @@
 ---
-- name: "Create inventory with target host(s)"
+# Contract: ansible_service (see docs/development/playbook-migration.md of the SLM)
+#   Inventory groups: ssh (all members), docker_manager, docker_worker (existing members and the new worker),
+#   scale_target (the host that is added; additionally in its member type group)
+- name: "Check inventory"
   hosts: localhost
   connection: local
-  gather_facts: no
+  gather_facts: false
   tasks:
-    - name: Check that all required variables are available
+    - name: "Check that there is exactly one scale target and a manager"
       ansible.builtin.assert:
         that:
-          - (keycloak_token is defined) and (keycloak_token|length > 0)
-          - (supported_connection_types is defined) and (supported_connection_types|length > 0)
-          - (resource_service_id is defined) and (resource_service_id|length > 0)
-          - (resource_to_add_service_id is defined) and (resource_to_add_service_id|length > 0)
-    - name: (1) Use inventory Helper to setup cluster ansible inventory
-      ansible.builtin.import_role:
-        name: inventory_helper
-      vars:
-        service_name: "{{ resource_service_id }}"
-        extra_groups: []
-    - name: (2) Use inventory Helper to setup target_host ansible inventory
-      ansible.builtin.import_role:
-        name: inventory_helper
-      vars:
-        service_name: "{{ resource_to_add_service_id }}"
-        extra_groups: ["target_host", "k8s_node"]
-    - name: List group 'target_host'
-      debug:
-        msg: "{{ groups['target_host'] }}"
+          - groups['scale_target'] | default([]) | length == 1
+          - groups['docker_manager'] | default([]) | length > 0
+        fail_msg: "Expected exactly one host in group 'scale_target' and at least one in 'docker_manager'"
+
+    - name: List group 'scale_target'
+      ansible.builtin.debug:
+        msg: "{{ groups['scale_target'] }}"
 
 - name: Install docker
-  hosts: target_host
-  gather_facts: yes
-  become: yes
+  hosts: scale_target
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include docker role"
       ansible.builtin.include_role:
         name: docker
 
 - name: Get Swarm facts
-  hosts: docker_manager
-  gather_facts: yes
-  run_once: yes
-  become: yes
+  hosts: "{{ groups['docker_manager'] | first }}"
+  gather_facts: true
+  become: true
   tasks:
-    - name: "Include fabos.docker_swarm.setup - setup_manager_first.yml"
-      include_role:
+    - name: "Include fabos.docker_swarm.setup - get_swarm_facts.yml"
+      ansible.builtin.include_role:
         name: setup
         tasks_from: helper/get_swarm_facts.yml
 
 - name: Setup Workers
-  hosts: target_host
-  gather_facts: yes
-  become: yes
+  hosts: scale_target
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include fabos.docker_swarm.setup - setup_worker.yml"
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: setup_worker.yml

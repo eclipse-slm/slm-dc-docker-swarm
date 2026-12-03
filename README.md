@@ -1,3 +1,14 @@
 # Ansible Collection - fabos.docker_swarm
 
-The collection provides playbooks for installing and uninstalling of docker swarm on target hosts, scaling up and down of worker nodes (see "setup" role) and deploying and undeploying of container based on docker-compose files (see "use" role). The additional "inventory_helper" role helps to create an inventory based on information available in the context of the FabOS Service Lifecycle Management (SLM). 
+The collection provides playbooks for installing and uninstalling of docker swarm on target hosts, scaling up and down of worker nodes (see "setup" role) and deploying and undeploying of container based on docker-compose files (see "use" role).
+
+
+The playbooks follow the contract of the SLM `ansible_service` (see `docs/development/playbook-migration.md` in the SLM
+repository). A job targets a plain list of resources (`slm.resource_ids`); there is no primary host. Every cluster
+member is in the inventory group `ssh` and in the group of its member type, `docker_manager` or `docker_worker`. The
+first host of `docker_manager` (request order) initialises the swarm. In scale jobs the worker that is added or removed
+is additionally in the group `scale_target`; existing members only have their member type groups. The playbooks target
+these groups (never `all`, which includes `localhost`) and use no `inventory_helper`. The swarm join tokens are
+handled with `no_log` and are never returned. Nothing is installed at job start: the collections of
+`collections/requirements.yml` and the role of `roles/requirements.yml` are baked into the image
+`ghcr.io/eclipse-slm/ansible-ee-docker-swarm`.

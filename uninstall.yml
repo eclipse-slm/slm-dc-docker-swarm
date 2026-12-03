@@ -1,20 +1,13 @@
 ---
-- name: "Create inventory with target host(s)"
-  hosts: localhost
-  connection: local
-  gather_facts: no
-  tasks:
-    - name: Use inventory Helper to setup ansible inventory
-      ansible.builtin.include_role:
-        name: inventory_helper
-
+# Contract: ansible_service (see docs/development/playbook-migration.md of the SLM)
+#   Inventory groups: ssh (all members), docker_manager, docker_worker
 - name: Converge - Leave Swarm and Uninstall docker
-  hosts: all
-  gather_facts: yes
-  become: yes
+  hosts: ssh
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include fabos.docker_swarm.setup - uninstall"
-      include_role:
+      ansible.builtin.include_role:
         name: setup
         tasks_from: uninstall.yml
 
