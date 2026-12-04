@@ -135,7 +135,7 @@ The playbooks of this capability run in their own execution environment image
   `roles/requirements.yml`.
 
 The image is built by the workflow `.github/workflows/build-execution-environment.yml` (reusable workflow of
-`eclipse-slm/slm`): a tag `X.Y.Z` builds and pushes `ghcr.io/eclipse-slm/ansible-ee-docker-swarm:X.Y.Z`, the branch
+`eclipse-slm/slm-ansible-service`): a tag `X.Y.Z` builds and pushes `ghcr.io/eclipse-slm/ansible-ee-docker-swarm:X.Y.Z`, the branch
 `main` builds `:main`, pull requests only build. `capability.json` references the image as
 `ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}`; the SLM replaces the placeholder with the imported
 tag, so playbooks and image always have the same version.
@@ -168,7 +168,7 @@ pull request build of the image in GitHub Actions covers the image itself). Cred
 
 There are **no container tests** in GitHub Actions for this capability: a Docker Swarm with several managers and workers
 needs several hosts with their own Docker daemons, kernels and overlay networking. Approach and limits:
-`ansible_service/ee/README.md` (section *Molecule tests*) in [eclipse-slm/slm](https://github.com/eclipse-slm/slm).
+`ee/README.md` (section *Molecule tests*) in [eclipse-slm/slm-ansible-service](https://github.com/eclipse-slm/slm-ansible-service).
 
 ### Test matrix
 
