@@ -10,6 +10,9 @@
     - include_role:
         name: molecule_vsphere
         tasks_from: create.yml
+      vars:
+        # pyVmomi / vSphere Automation SDK are part of the test image (pinned): install nothing at test time
+        control_node_pip_packages: []
 
     - when: server.changed | default(false) | bool
       block:
