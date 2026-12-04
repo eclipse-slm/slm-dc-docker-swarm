@@ -11,7 +11,7 @@ on:
 
 jobs:
   execution-environment:
-    uses: eclipse-slm/slm/.github/workflows/build-execution-environment.yml@develop
+    uses: eclipse-slm/slm-ansible-service/.github/workflows/build-execution-environment.yml@main
     with:
       image: ansible-ee-docker-swarm
     permissions:
