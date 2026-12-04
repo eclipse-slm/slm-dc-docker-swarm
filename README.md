@@ -36,8 +36,9 @@ managers and the workers join it with the join tokens of the first manager. The 
 `scale_target` is the inventory group of the one host that is added or removed by a scale job (exactly one host); it
 is also in `ssh` and in the group of its member type. Scaling only applies to workers.
 
-Tested OS (molecule scenarios): Ubuntu 18.04 - 22.04, CentOS 7 - 9, Raspbian. The capability supports the deployment
-types `DOCKER_CONTAINER` and `DOCKER_COMPOSE`; all hosts use the connection type `ssh`. The playbooks return no results
+Molecule scenarios: Ubuntu 18.04 - 22.04, CentOS 7 - 9, Raspbian; tested on Jenkins: see [Tests](#tests). The capability
+supports the deployment types `DOCKER_CONTAINER` and `DOCKER_COMPOSE`; all hosts use the connection type `ssh`. The
+playbooks return no results
 (`set_stats`).
 
 ### Parameters
@@ -138,6 +139,47 @@ The image is built by the workflow `.github/workflows/build-execution-environmen
 `main` builds `:main`, pull requests only build. `capability.json` references the image as
 `ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}`; the SLM replaces the placeholder with the imported
 tag, so playbooks and image always have the same version.
+
+## Tests
+
+The playbooks are tested with molecule **in the execution environment of the capability**, i.e. with exactly the
+ansible-core, collections, roles and Python packages the SLM runs them with
+([eclipse-slm/slm#97](https://github.com/eclipse-slm/slm/issues/97)). The test image
+`ghcr.io/eclipse-slm/ansible-ee-docker-swarm:<tag>-molecule` is the execution environment plus molecule and the molecule
+drivers (OpenStack, vSphere, docker), built by `.github/workflows/build-execution-environment.yml` next to the execution
+environment (tag `X.Y.Z` -> `:X.Y.Z-molecule`, `main` -> `:main-molecule`, pull requests build only).
+
+**VM tests on Jenkins** (`Jenkinsfile`, vSphere): one parallel branch per platform runs in the test image (as root) and
+
+1. installs the test-only create/destroy role `molecule_vsphere`
+   ([eclipse-slm/molecule_vsphere](https://github.com/eclipse-slm/molecule_vsphere)) from the root `requirements.yml`
+   (nothing of the execution environment is installed at test time),
+2. creates the VMs (5 VMs per platform: 3 managers, 2 workers; one of them is the host added / removed by scale up /
+   down) and runs install, scale up, scale down (role `setup`), deploy, undeploy (role `use`), uninstall as molecule
+   scenarios `<step>-<platform>`,
+3. destroys the VMs.
+
+Image: `ghcr.io/eclipse-slm/ansible-ee-docker-swarm:<tag>-molecule` for a tag build, `:main-molecule` for all other
+builds; the job parameter / environment variable `MOLECULE_TEST_IMAGE` overrides it. Branch builds therefore use the
+execution environment of `main`: a change of `execution-environment/` is tested on Jenkins only after its merge (the
+pull request build of the image in GitHub Actions covers the image itself). Credentials: `VSPHERE_USER`,
+`VSPHERE_PASSWORD` (Jenkins credential `jenkins_infra_account`) and `VSPHERE_HOSTNAME` (Jenkins environment), read by
+`molecule_vsphere`. Jenkins does not report its results to GitHub.
+
+There are **no container tests** in GitHub Actions for this capability: a Docker Swarm with several managers and workers
+needs several hosts with their own Docker daemons, kernels and overlay networking. Approach and limits:
+`ansible_service/ee/README.md` (section *Molecule tests*) in [eclipse-slm/slm](https://github.com/eclipse-slm/slm).
+
+### Test matrix
+
+| Operating system | Jenkins (vSphere VMs) | GitHub Actions (containers) |
+|---|---|---|
+| Ubuntu 22.04 | ✓ template `ubuntu-22-04` | – |
+| Ubuntu 20.04 | ✓ template `ubuntu-20-04` | – |
+| Ubuntu 18.04 | ✓ template `ubuntu-18-04` | – |
+| CentOS 8 | ✓ template `centos-stream-8` | – |
+| CentOS 7 | ✓ template `centos-7` | – |
+| CentOS 9, Raspbian, Ubuntu 21.10 | – (scenarios exist, not in the `Jenkinsfile`; `*-os` scenarios: OpenStack variant, not run) | – |
 
 ## Compatibility
 

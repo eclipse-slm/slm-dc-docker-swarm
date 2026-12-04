@@ -2,7 +2,7 @@
 dependency:
   name: galaxy
 driver:
-  name: delegated
+  name: default  # molecule >= 6: the former "delegated" driver
 platforms:
   - name: ubuntu2004-1
     image_name: ansible-dev-ubuntu-20-04
