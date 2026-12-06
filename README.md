@@ -128,8 +128,9 @@ Dependencies, either
 The playbooks of this capability run in their own execution environment image
 `ghcr.io/eclipse-slm/ansible-ee-docker-swarm`, defined in the directory `execution-environment/`:
 
-- `Dockerfile`: starts from the Eclipse SLM base image `ghcr.io/eclipse-slm/ansible-ee-base:1.0.0` (pinned via
-  `ARG BASE_IMAGE`; the base image is versioned independently of the SLM) and installs the files below; nothing is installed at job start.
+- `Dockerfile`: starts from the Eclipse SLM base image `ghcr.io/eclipse-slm/slm-ansible-service/ee-base:2.22-1`
+  (ansible-core 2.22, Python 3.13; pinned via `ARG BASE_IMAGE`; the base image is versioned independently of the SLM)
+  and installs the files below; nothing is installed at job start.
 - `requirements.txt` (Python packages), `requirements.yml` (collections), `roles.yml` (roles): exactly what the
   playbooks of this repository need. Keep them in sync with `collections/requirements.yml` and
   `roles/requirements.yml`.
@@ -139,6 +140,11 @@ The image is built by the workflow `.github/workflows/build-execution-environmen
 `main` builds `:main`, pull requests only build. `capability.json` references the image as
 `ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}`; the SLM replaces the placeholder with the imported
 tag, so playbooks and image always have the same version.
+
+ansible-core 2.22 requires **Python 3.9 or newer on the target hosts**. Hosts whose system Python is older (Ubuntu
+20.04 and 18.04, CentOS 8 and 7) need a newer Python (e.g. built by the role `slm-ansible-role-python`) and
+`ansible_python_interpreter` pointing to it. Capability versions up to 1.1.x run on the base image
+`ghcr.io/eclipse-slm/ansible-ee-base:1.0.0` (ansible-core 2.17, Python 3.7 or newer on the targets).
 
 ## Tests
 

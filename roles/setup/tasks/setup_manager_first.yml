@@ -1,6 +1,6 @@
 - name: Set IP Address of Host
   ansible.builtin.set_fact:
-    host_ip_address: "{{ hostvars[inventory_hostname]['ansible_default_ipv4']['address'] }}"
+    host_ip_address: "{{ ansible_facts['default_ipv4']['address'] }}"
 
 - name: Install required pip modules
   ansible.builtin.pip:
@@ -8,7 +8,7 @@
       - jsondiff
 
 - name: "Add iptable rule for port 2377"
-  when: ansible_lsb.id is not defined or ansible_lsb.id != 'Raspbian'
+  when: ansible_facts['lsb']['id'] is not defined or ansible_facts['lsb']['id'] != 'Raspbian'
   ansible.builtin.iptables:
     action: append
     chain: INPUT
@@ -21,15 +21,15 @@
 
 - name: "Add iptable rule for port 2377"
   when:
-    - ansible_lsb.id is defined
-    - ansible_lsb.id == 'Raspbian'
+    - ansible_facts['lsb']['id'] is defined
+    - ansible_facts['lsb']['id'] == 'Raspbian'
   ansible.builtin.shell: /sbin/iptables-legacy -t filter -A INPUT -p tcp -m conntrack -j ACCEPT --destination-port 2377 --ctstate NEW,ESTABLISHED
 
 - name: Setup Firewall
   ansible.builtin.include_tasks: helper/add_firewall_rules.yml
 
 - name: Init a new swarm with default parameters (Legacy)
-  when: ansible_distribution == 'CentOS'
+  when: ansible_facts['distribution'] == 'CentOS'
   ansible.builtin.shell: "docker swarm init --advertise-addr {{ host_ip_address }}"
   failed_when:
     - docker_swarm_info_shell.stderr_lines | length > 0
@@ -38,7 +38,7 @@
   register: docker_swarm_info_shell
 
 - name: Init a new swarm with default parameters
-  when: ansible_distribution != 'CentOS'
+  when: ansible_facts['distribution'] != 'CentOS'
   community.docker.docker_swarm:
     state: present
     advertise_addr: "{{ host_ip_address }}"

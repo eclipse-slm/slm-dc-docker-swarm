@@ -10,7 +10,7 @@
       - jsondiff
 
 - name: "Add iptable rule for port 2377"
-  when: ansible_lsb.id is not defined or ansible_lsb.id != 'Raspbian'
+  when: ansible_facts['lsb']['id'] is not defined or ansible_facts['lsb']['id'] != 'Raspbian'
   ansible.builtin.iptables:
     action: append
     chain: INPUT
@@ -23,8 +23,8 @@
 
 - name: "Add iptable rule for port 2377"
   when:
-    - ansible_lsb.id is defined
-    - ansible_lsb.id == 'Raspbian'
+    - ansible_facts['lsb']['id'] is defined
+    - ansible_facts['lsb']['id'] == 'Raspbian'
   ansible.builtin.shell: /sbin/iptables-legacy -t filter -A INPUT -p tcp -m conntrack -j ACCEPT --destination-port 2377 --ctstate NEW,ESTABLISHED
 
 - name: Setup Firewall
@@ -35,7 +35,7 @@
   register: node_info
 
 - name: Add nodes (Legacy)
-  when: ansible_distribution == 'CentOS'
+  when: ansible_facts['distribution'] == 'CentOS'
   ansible.builtin.shell: "docker swarm join --token {{ docker_swarm_join_token_manager }} {{ docker_swarm_manager_ip }}:2377"
   failed_when:
     - add_nodes_result_shell.stderr_lines | length > 0
@@ -47,10 +47,10 @@
   no_log: true
 
 - name: Add nodes
-  when: ansible_distribution != 'CentOS'
+  when: ansible_facts['distribution'] != 'CentOS'
   community.docker.docker_swarm:
     state: join
-    advertise_addr: "{{ ansible_default_ipv4.address }}"
+    advertise_addr: "{{ ansible_facts['default_ipv4']['address'] }}"
     join_token: "{{ docker_swarm_join_token_manager }}"
     remote_addrs: [ '{{ docker_swarm_manager_ip }}:2377' ]
   register: add_nodes_result

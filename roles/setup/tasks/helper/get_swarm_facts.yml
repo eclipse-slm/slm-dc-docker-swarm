@@ -2,7 +2,7 @@
 # Runs on a swarm manager. Provides the join tokens (secrets, never logged) and the manager ip as facts of all hosts.
 - name: Set IP Address of Host
   ansible.builtin.set_fact:
-    host_ip_address: "{{ hostvars[inventory_hostname]['ansible_default_ipv4']['address'] }}"
+    host_ip_address: "{{ ansible_facts['default_ipv4']['address'] }}"
 
 - name: Get Manager Token
   ansible.builtin.command: docker swarm join-token -q manager
