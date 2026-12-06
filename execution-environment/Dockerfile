@@ -1,7 +1,7 @@
 # Execution environment of this capability: the Eclipse SLM base image plus exactly the collections, roles and Python
 # packages the playbooks of this repository use. The SLM ansible_service runs every job of this capability in this
 # image and installs nothing at job start. Built and pushed by .github/workflows/build-execution-environment.yml.
-ARG BASE_IMAGE=ghcr.io/eclipse-slm/ansible-ee-base:1.0.0
+ARG BASE_IMAGE=ghcr.io/eclipse-slm/slm-ansible-service/ee-base:2.22-1
 FROM ${BASE_IMAGE}
 
 USER root

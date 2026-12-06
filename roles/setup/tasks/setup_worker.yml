@@ -9,16 +9,16 @@
   register: node_info
 
 - name: Add nodes
-  when: ansible_distribution != 'CentOS'
+  when: ansible_facts['distribution'] != 'CentOS'
   community.docker.docker_swarm:
     state: join
-    advertise_addr: "{{ ansible_default_ipv4.address }}"
+    advertise_addr: "{{ ansible_facts['default_ipv4']['address'] }}"
     join_token: "{{ docker_swarm_join_token_worker }}"
     remote_addrs: [ '{{ docker_swarm_manager_ip }}:2377' ]
   no_log: true
 
 - name: Add nodes (Legacy)
-  when: ansible_distribution == 'CentOS'
+  when: ansible_facts['distribution'] == 'CentOS'
   ansible.builtin.shell: "docker swarm join --token {{ docker_swarm_join_token_worker }} {{ docker_swarm_manager_ip }}:2377"
   failed_when:
     - add_nodes_result_shell.stderr_lines | length > 0
