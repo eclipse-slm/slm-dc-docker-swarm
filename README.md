@@ -36,10 +36,9 @@ managers and the workers join it with the join tokens of the first manager. The 
 `scale_target` is the inventory group of the one host that is added or removed by a scale job (exactly one host); it
 is also in `ssh` and in the group of its member type. Scaling only applies to workers.
 
-Molecule scenarios: Ubuntu 18.04 - 22.04, CentOS 7 - 9, Raspbian; tested on Jenkins: see [Tests](#tests). The capability
-supports the deployment types `DOCKER_CONTAINER` and `DOCKER_COMPOSE`; all hosts use the connection type `ssh`. The
-playbooks return no results
-(`set_stats`).
+Supported targets: Ubuntu 22.04, CentOS Stream 9, Raspbian (Python >= 3.9 on the hosts); tested on Jenkins: see
+[Tests](#tests). The capability supports the deployment types `DOCKER_CONTAINER` and `DOCKER_COMPOSE`; all hosts use
+the connection type `ssh`. The playbooks return no results (`set_stats`).
 
 ### Parameters
 
@@ -141,10 +140,12 @@ The image is built by the workflow `.github/workflows/build-execution-environmen
 `ghcr.io/eclipse-slm/ansible-ee-docker-swarm:${capability.version}`; the SLM replaces the placeholder with the imported
 tag, so playbooks and image always have the same version.
 
-ansible-core 2.22 requires **Python 3.9 or newer on the target hosts**. Hosts whose system Python is older (Ubuntu
-20.04 and 18.04, CentOS 8 and 7) need a newer Python (e.g. built by the role `slm-ansible-role-python`) and
-`ansible_python_interpreter` pointing to it. Capability versions up to 1.1.x run on the base image
-`ghcr.io/eclipse-slm/ansible-ee-base:1.0.0` (ansible-core 2.17, Python 3.7 or newer on the targets).
+ansible-core 2.22 requires **Python 3.9 or newer on the target hosts**. Supported targets are Ubuntu 22.04 (tested on
+Jenkins), CentOS Stream 9 and Raspbian (scenarios exist, not run). Ubuntu 20.04 and 18.04 and CentOS 8 and 7 are no
+longer supported (system Python older than 3.9) and are no longer tested; at your own risk they can still be used with a
+newer Python (e.g. built by the role `slm-ansible-role-python`) and `ansible_python_interpreter` pointing to it.
+Capability versions up to 1.1.x run on the base image `ghcr.io/eclipse-slm/ansible-ee-base:1.0.0` (ansible-core 2.17,
+Python 3.7 or newer on the targets).
 
 ## Tests
 
@@ -181,11 +182,8 @@ needs several hosts with their own Docker daemons, kernels and overlay networkin
 | Operating system | Jenkins (vSphere VMs) | GitHub Actions (containers) |
 |---|---|---|
 | Ubuntu 22.04 | ✓ template `ubuntu-22-04` | – |
-| Ubuntu 20.04 | ✓ template `ubuntu-20-04` | – |
-| Ubuntu 18.04 | ✓ template `ubuntu-18-04` | – |
-| CentOS 8 | ✓ template `centos-stream-8` | – |
-| CentOS 7 | ✓ template `centos-7` | – |
-| CentOS 9, Raspbian, Ubuntu 21.10 | – (scenarios exist, not in the `Jenkinsfile`; `*-os` scenarios: OpenStack variant, not run) | – |
+| CentOS Stream 9, Raspbian | – (scenarios exist, not in the `Jenkinsfile`; `*-os` scenarios: OpenStack variant, not run) | – |
+| Ubuntu 21.10, 20.04, 18.04, CentOS 8, 7 | – (not supported: system Python < 3.9; scenarios remain, not run) | – |
 
 ## Compatibility
 
