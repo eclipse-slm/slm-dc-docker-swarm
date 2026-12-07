@@ -18,7 +18,7 @@ managers and the workers join it with the join tokens of the first manager. The 
 ### Actions
 
 - **INSTALL** (`install.yml`): installs Docker on all hosts with the role `docker`
-  ([eclipse-slm/slm-ansible-role-docker](https://github.com/eclipse-slm/slm-ansible-role-docker) 1.0.7). On the
+  ([eclipse-slm/slm-ansible-role-docker](https://github.com/eclipse-slm/slm-ansible-role-docker) 1.0.11). On the
   managers, it installs the Python package `jsondiff`, opens port 2377/tcp in iptables and, if `firewalld` is running,
   opens 2376/tcp, 2377/tcp, 7946/tcp+udp and 4789/udp. Then the first manager initialises the swarm and the other
   managers and the workers join it (on CentOS with the `docker swarm` CLI, otherwise with
