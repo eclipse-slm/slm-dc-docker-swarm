@@ -4,7 +4,17 @@
       - docker_swarm_join_token_manager is defined
       - docker_swarm_manager_ip is defined
 
+# jsondiff is needed by community.docker.docker_swarm. Debian and Ubuntu (>= 23.04, PEP 668) refuse a system wide
+# pip install, so it comes from the distribution there.
+- name: Install required python modules (Debian family)
+  when: ansible_facts['os_family'] == 'Debian'
+  ansible.builtin.apt:
+    name: python3-jsondiff
+    update_cache: true
+    cache_valid_time: 3600
+
 - name: Install required pip modules
+  when: ansible_facts['os_family'] != 'Debian'
   ansible.builtin.pip:
     name:
       - jsondiff
