@@ -23,5 +23,5 @@
     docker_swarm_manager_ip: "{{ host_ip_address }}"
   delegate_to: "{{ item }}"
   delegate_facts: true
-  loop: "{{ groups['ssh'] }}"
+  loop: "{{ groups['all'] }}"
   no_log: true
