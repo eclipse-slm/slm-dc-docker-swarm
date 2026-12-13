@@ -1,44 +1,11 @@
 ---
-- name: Create
+- name: Create test instances
   hosts: localhost
-  gather_facts: no
-  no_log: "{{ molecule_no_log }}"
-  become: no
+  connection: local
+  gather_facts: false
   tasks:
-
-    # TODO: Developer must implement and populate 'server' variable
-    - include_role:
-        name: molecule_vsphere
+    - name: Create instances through molecule_generic
+      ansible.builtin.include_role:
+        name: molecule_generic
         tasks_from: create.yml
-      vars:
-        # pyVmomi / vSphere Automation SDK are part of the test image (pinned): install nothing at test time
-        control_node_pip_packages: []
-
-    - when: server.changed | default(false) | bool
-      block:
-        - name: Populate instance config dict
-          set_fact:
-            instance_conf_dict: {
-              'instance': "{{ item.instance }}",
-              'address': "{{ item.address }}",
-              'user': "{{ item.user | default('') }}",
-              'password': "{{ item.password | default('') }}",
-              'port': "{{ item.port | default('') }}",
-              'connection': "{{ item.connection | default('') }}",
-              'identity_file': "{{ item.identity_file | default('') }}", }
-          loop: "{{ server.results }}"
-          register: instance_config_dict
-
-        - name: Convert instance config dict to a list
-          set_fact:
-            instance_conf: "{{ instance_config_dict.results | map(attribute='ansible_facts.instance_conf_dict') | list }}"
-
-        - name: Dump instance config
-          copy:
-            content: |
-              # Molecule managed
-
-              {{ instance_conf | to_json | from_json | to_yaml }}
-            dest: "{{ molecule_instance_config }}"
-            mode: "0600"
-          delegate_to: localhost
+      no_log: true
