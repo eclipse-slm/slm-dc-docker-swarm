@@ -14,8 +14,8 @@
   become: yes
   tasks:
     - name: "Include fabos.docker_swarm.setup - setup_manager_first.yml"
-      include_role:
-        name: setup
+      ansible.builtin.include_role:
+        name: ../../../setup
         tasks_from: setup_manager_first.yml
 
 - name: Converge - Setup other Managers
@@ -24,8 +24,8 @@
   become: yes
   tasks:
     - name: "Include fabos.docker_swarm.setup - setup_manager_other.yml"
-      include_role:
-        name: setup
+      ansible.builtin.include_role:
+        name: ../../../setup
         tasks_from: setup_manager_other.yml
 
 - name: Converge - Setup Workers
@@ -34,6 +34,6 @@
   become: yes
   tasks:
     - name: "Include fabos.docker_swarm.setup - setup_worker.yml"
-      include_role:
-        name: setup
+      ansible.builtin.include_role:
+        name: ../../../setup
         tasks_from: setup_worker.yml
