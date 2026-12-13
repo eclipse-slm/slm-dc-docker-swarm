@@ -1,3 +1,5 @@
 .idea
 .run
 .test
+.env
+local.env
