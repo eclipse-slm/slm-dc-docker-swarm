@@ -1,0 +1,84 @@
+---
+# Dependency management (download roles/collections)
+dependency:
+  name: galaxy
+  options:
+    force: true
+    ignore-certs: false
+    ignore-errors: false
+    role-file: requirements.yml
+    requirements-file: requirements.yml
+
+platforms:
+  - name: ubuntu2604-1
+    image_name: Ubuntu 26.04
+    image: quay.io/containerdisks/ubuntu:26.04
+    groups:
+      - docker_manager
+
+  - name: ubuntu2604-2
+    image_name: Ubuntu 26.04
+    image: quay.io/containerdisks/ubuntu:26.04
+    groups:
+      - docker_manager
+
+  - name: ubuntu2604-3
+    image_name: Ubuntu 26.04
+    image: quay.io/containerdisks/ubuntu:26.04
+    groups:
+      - docker_manager
+
+  - name: ubuntu2604-4
+    image_name: Ubuntu 26.04
+    image: quay.io/containerdisks/ubuntu:26.04
+    groups:
+      - docker_worker
+
+  - name: ubuntu2604-5
+    image_name: Ubuntu 26.04
+    image: quay.io/containerdisks/ubuntu:26.04
+    groups:
+      - docker_worker
+      - scale_up_host
+      - scale_down_host
+
+ansible:
+  cfg:
+    defaults:
+      host_key_checking: false
+      verbosity: 1
+    ssh_connection:
+      pipelining: true
+  env:
+    ANSIBLE_FORCE_COLOR: "1"
+    ANSIBLE_LOAD_CALLBACK_PLUGINS: "1"
+    MOLECULE_DRIVER: openstack
+
+  executor:
+    backend: ansible-playbook
+    args:
+      ansible_playbook:
+        - --diff
+        - --force-handlers
+
+  playbooks:
+    create: ../default/create.yml
+    destroy: ../default/destroy.yml
+    converge: ../default-install/converge.yml
+    verify: ../default-install/verify.yml
+
+scenario:
+  name: install-ubuntu2604
+  test_sequence:
+    - dependency
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - converge
+    - idempotence
+    - side_effect
+    - verify
+    - cleanup
+    - destroy
