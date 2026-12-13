@@ -1,0 +1,23 @@
+---
+# Must match execution-environment/roles.yml, which is baked into the image ghcr.io/eclipse-slm/ansible-ee-docker-swarm.
+# Nothing is installed at job start.
+roles:
+  - src: git+https://github.com/eclipse-slm/slm-ansible-role-docker
+    scm: git
+    version: 1.0.11
+    name: docker
+
+  - name: molecule_generic
+    src: https://github.com/eclipse-slm/molecule_generic.git
+    scm: git
+    version: main
+
+  - name: molecule_openstack
+    src: https://github.com/eclipse-slm/molecule_openstack.git
+    scm: git
+    version: main
+
+  - src: "git+https://github.com/eclipse-slm/molecule_kubevirt"
+    scm: git
+    version: main
+    name: molecule_kubevirt

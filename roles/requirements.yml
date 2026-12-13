@@ -6,3 +6,13 @@ roles:
     scm: git
     version: 1.0.11
     name: docker
+
+  - name: molecule_generic
+    src: https://github.com/eclipse-slm/molecule_generic.git
+    scm: git
+    version: main
+
+  - name: molecule_openstack
+    src: https://github.com/eclipse-slm/molecule_openstack.git
+    scm: git
+    version: main
